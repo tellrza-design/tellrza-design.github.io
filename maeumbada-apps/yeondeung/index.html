@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>소원 연등</title>
+<meta name="description" content="소원을 적고 초를 켜서 처마 아래 연등을 거는 앱. 소원은 내 휴대폰에만 남습니다.">
+<meta name="theme-color" content="#0d1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="소원 연등">
+<meta property="og:type" content="website">
+<meta property="og:title" content="온라인 연등 달기 — 소원을 적고 초를 켜 보세요">
+<meta property="og:description" content="가족을 위한 축원등, 먼저 가신 분을 위한 영가등. 무료이고 가입이 없습니다.">
+<meta property="og:url" content="https://tellrza-design.github.io/maeumbada-apps/yeondeung/">
+<meta property="og:image" content="https://tellrza-design.github.io/maeumbada-apps/yeondeung/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tellrza-design.github.io/maeumbada-apps/yeondeung/og.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;600;700&display=swap">
+</head>
+<body>
+<style>
+:root{
+  --night:#0d1220;      /* 법당 밤하늘 */
+  --night-2:#161d30;    /* 한 겹 밝은 밤 */
+  --ink:#efe6d2;        /* 한지빛 글자 */
+  --ink-dim:#a9adb8;
+  --candle:#ffd98a;     /* 촛불빛 */
+  --candle-hi:#ffefc2;
+  --tile:#1a1c24;       /* 기와 */
+  --dan-g:#2f7362;      /* 단청 뇌록 */
+  --dan-r:#a3362c;      /* 단청 주홍 */
+  --dan-b:#2d4f86;      /* 단청 군청 */
+  --line:#2b3550;
+  --display:"Nanum Myeongjo","AppleMyungjo","Batang",serif;
+  --body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--night);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.55;min-height:100vh;overflow-x:hidden;-webkit-tap-highlight-color:transparent;word-break:keep-all;overflow-wrap:anywhere}
+button{font-family:var(--body)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* ── 배경: 밤하늘 · 처마 · 남들이 단 연등 ── */
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(120% 60% at 50% 0%,#1d2640 0%,var(--night) 60%),var(--night)}
+.eave{position:fixed;top:0;left:0;right:0;z-index:4;pointer-events:none;padding-top:env(safe-area-inset-top,0px);background:var(--tile)}
+.eave .tiles{height:30px;background:
+  repeating-linear-gradient(90deg,#252833 0 14px,#14161d 14px 16px),
+  var(--tile);box-shadow:inset 0 -6px 8px rgba(0,0,0,.5)}
+.eave .dan{height:12px;background:
+  repeating-linear-gradient(90deg,var(--dan-g) 0 26px,#e8e2cf 26px 28px,var(--dan-r) 28px 36px,#e8e2cf 36px 38px,var(--dan-b) 38px 52px,#e8e2cf 52px 54px)}
+.eave .rafters{height:18px;background:
+  radial-gradient(circle at 50% 45%,var(--dan-r) 0 3px,#e8e2cf 3.5px 4.5px,var(--dan-g) 5px 7.5px,transparent 8px) 0 0/22px 18px repeat-x,
+  linear-gradient(#11131a,#0d1220)}
+.ambient{position:fixed;left:0;right:0;top:calc(60px + env(safe-area-inset-top,0px));height:250px;z-index:1;pointer-events:none}
+.ambient svg{width:100%;height:100%;display:block}
+.sway{transform-box:fill-box;transform-origin:50% 0;animation:sway var(--d,7s) ease-in-out var(--dl,0s) infinite alternate}
+@keyframes sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+
+/* ── 본문 ── */
+main{position:relative;z-index:2;max-width:620px;margin:0 auto;padding:calc(300px + env(safe-area-inset-top,0px)) 16px calc(130px + env(safe-area-inset-bottom,0px))}
+.intro{text-align:center;background:linear-gradient(rgba(13,18,32,0),rgba(13,18,32,.92) 30%);padding:26px 8px 8px;margin:-26px -16px 0}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(3.2rem,15vw,4rem);line-height:1.15;margin:0;letter-spacing:.06em;text-shadow:0 0 18px rgba(255,217,138,.35),0 2px 6px rgba(0,0,0,.6)}
+.lead{color:var(--ink-dim);margin:4px 0 0;font-size:1rem}
+.status{margin:14px auto 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.status span{background:var(--night-2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.95rem}
+.status b{color:var(--candle);font-variant-numeric:tabular-nums}
+.notice{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#2a2412;border:1px solid #5b4b1e;color:var(--candle-hi);font-size:1rem;text-align:center}
+
+.rows{margin-top:22px;display:grid;gap:8px}
+.rope{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding-top:6px}
+@media (min-width:560px){.rope{grid-template-columns:repeat(4,1fr)}}
+.rope::before{content:"";position:absolute;left:-6px;right:-6px;top:-14px;height:30px;border-bottom:2px solid #5c5038;border-radius:0 0 50% 50%/0 0 100% 100%;pointer-events:none}
+.item{background:none;border:0;color:inherit;padding:0 2px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;border-radius:14px}
+.item:nth-child(3n+2){margin-top:12px}
+@media (min-width:560px){.item:nth-child(3n+2){margin-top:0}.item:nth-child(4n+2),.item:nth-child(4n+3){margin-top:12px}}
+.item .name{font-weight:700;font-size:1.02rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:-4px}
+.item .state{font-size:.82rem;color:var(--ink-dim)}
+.item.lit .state{color:var(--candle)}
+
+.lan{position:relative;width:96px;aspect-ratio:100/150;transform-origin:50% 0}
+.lan svg{position:relative;width:100%;height:100%;display:block;overflow:visible}
+.lan::before{content:"";position:absolute;left:-22%;right:-22%;top:2%;height:80%;border-radius:50%;
+  background:radial-gradient(circle,var(--glow,rgba(255,200,120,.55)) 0%,transparent 65%);opacity:0;transition:opacity 1.2s}
+.lan.on::before{opacity:1;animation:flicker 3.2s ease-in-out infinite}
+.lan.on svg{--inner:.75}
+.lan:not(.on) svg{--inner:0;filter:brightness(.62) saturate(.7)}
+.lan svg{transition:filter 1.2s}
+@keyframes flicker{0%,100%{opacity:.85;transform:scale(1)}35%{opacity:1;transform:scale(1.04)}60%{opacity:.78;transform:scale(.98)}}
+.item .lan{animation:sway var(--d,6s) ease-in-out var(--dl,0s) infinite alternate}
+
+.empty{text-align:center;color:var(--ink-dim);padding:30px 12px 10px}
+.empty .lan{margin:0 auto 10px;opacity:.75}
+
+footer{margin-top:34px;text-align:center;color:var(--ink-dim);font-size:.92rem;display:grid;gap:8px}
+footer a{color:var(--candle-hi)}
+.dday{font-family:var(--display);font-weight:700;color:var(--ink);font-size:1.02rem}
+
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(rgba(13,18,32,0),rgba(13,18,32,.96) 40%)}
+.big{display:block;width:100%;max-width:588px;margin:0 auto;font:700 1.35rem var(--body);color:#2a1d08;background:var(--candle);border:0;border-radius:16px;padding:18px;cursor:pointer;box-shadow:0 3px 0 #a9802f}
+.big:active{transform:translateY(2px);box-shadow:0 1px 0 #a9802f}
+.big:disabled{background:#3a3f52;color:var(--ink-dim);box-shadow:none;cursor:default}
+.ghost{display:block;width:100%;font:600 1.1rem var(--body);color:var(--ink);background:var(--night-2);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer}
+.kakao{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font:700 1.15rem var(--body);color:#191600;background:#fee500;border:0;border-radius:14px;padding:15px;cursor:pointer}
+.kakao svg{width:22px;height:22px}
+.kakao:disabled{opacity:.7}
+.shares{display:grid;gap:10px}
+.link{background:none;border:0;color:var(--ink-dim);font:400 .98rem var(--body);text-decoration:underline;cursor:pointer;padding:10px;justify-self:center}
+
+/* ── 아래에서 올라오는 창 ── */
+.veil{position:fixed;inset:0;z-index:10;background:rgba(5,8,16,.78);display:flex;align-items:flex-end;justify-content:center}
+.veil[hidden]{display:none}
+.sheet:focus{outline:none}
+.sheet{width:100%;max-width:560px;max-height:92vh;overflow-y:auto;background:var(--night-2);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;
+  padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px));display:grid;gap:16px;animation:up .28s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet h2{font-family:var(--display);font-weight:800;font-size:1.5rem;margin:0;text-align:center}
+.sheet .sub{color:var(--ink-dim);text-align:center;margin:-8px 0 0;font-size:1rem}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kind{background:var(--night);border:2px solid var(--line);border-radius:16px;padding:14px 10px;color:var(--ink);cursor:pointer;text-align:center;display:grid;gap:2px}
+.kind b{font:700 1.2rem var(--body)}
+.kind small{color:var(--ink-dim);font-size:.88rem;line-height:1.4}
+.kind[aria-pressed="true"]{border-color:var(--candle);background:#251f12}
+.colors{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.sw{width:58px;display:grid;justify-items:center;gap:4px;background:none;border:0;color:var(--ink-dim);cursor:pointer;font-size:.88rem;padding:4px;border-radius:12px}
+.sw i{width:44px;height:44px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 -6px 10px rgba(0,0,0,.25)}
+.sw[aria-pressed="true"]{color:var(--ink)}
+.sw[aria-pressed="true"] i{border-color:var(--ink)}
+label.f{display:grid;gap:6px;font-weight:700;font-size:1.05rem}
+label.f input,label.f textarea{font:400 1.15rem var(--body);color:var(--ink);background:var(--night);border:1px solid var(--line);border-radius:12px;padding:13px 14px;width:100%;resize:none}
+label.f small{font-weight:400;color:var(--ink-dim);font-size:.85rem;justify-self:end}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{font:600 .98rem var(--body);color:var(--ink);background:var(--night);border:1px solid var(--line);border-radius:999px;padding:9px 14px;cursor:pointer}
+.stage{display:grid;justify-items:center;position:relative;padding-top:6px;min-height:310px}
+.stage .lan{width:150px}
+.stage .lan.on{animation:none}
+.candle{position:absolute;left:50%;top:250px;width:26px;height:64px;margin-left:-13px;border-radius:6px 6px 4px 4px;
+  background:linear-gradient(90deg,#e9e0cc,#fffaf0 45%,#d9cfb8);transition:transform 1s ease-in,opacity 1s ease-in}
+.candle::before{content:"";position:absolute;left:12px;top:-8px;width:2px;height:9px;background:#3a2f22;border-radius:1px}
+.flame{position:absolute;left:50%;top:-34px;width:16px;height:26px;margin-left:-8px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;
+  background:radial-gradient(circle at 50% 70%,#fff 0 18%,var(--candle-hi) 30%,#ffb347 65%,rgba(255,120,40,0) 72%);
+  transform:scale(0);transform-origin:50% 100%;transition:transform .5s ease-out;filter:drop-shadow(0 0 10px #ffb347)}
+.candle.lit .flame{transform:scale(1);animation:fl 1.3s ease-in-out .5s infinite}
+@keyframes fl{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.08,1.15) rotate(2deg)}}
+.candle.rise{transform:translateY(-150px) scale(.6);opacity:0}
+.wishcard{text-align:center;display:grid;gap:4px}
+.wishcard .who{font-family:var(--display);font-weight:800;font-size:1.3rem}
+.wishcard .wish{font-family:var(--display);font-weight:700;font-size:1.2rem;color:var(--candle-hi);line-height:1.5;word-break:keep-all}
+.wishcard .meta{color:var(--ink-dim);font-size:.92rem}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fade-in{animation:fade .6s ease-out both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (prefers-reduced-motion:reduce){
+  .sway,.item .lan,.lan.on::before,.candle.lit .flame{animation:none!important}
+  .candle{transition:none}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+
+<div class="sky" aria-hidden="true"></div>
+<div class="eave" aria-hidden="true"><div class="tiles"></div><div class="dan"></div><div class="rafters"></div></div>
+<div class="ambient" aria-hidden="true"><svg id="ambient"></svg></div>
+
+<main>
+  <section class="intro">
+    <h1>소원 연등</h1>
+    <p class="lead">소원을 적고, 초를 켜서 처마 아래 걸어 보세요</p>
+    <div class="status" id="status"></div>
+    <p class="notice" id="notice" hidden></p>
+  </section>
+  <section class="rows" id="rows" aria-label="내가 단 연등"></section>
+  <footer>
+    <div class="dday" id="dday"></div>
+    <div>적으신 소원은 이 휴대폰에만 남고, 어디로도 보내지지 않습니다.</div>
+    <div><a href="https://litt.ly/momomarket_official" target="_blank" rel="noopener">무료 사경 노트 · 2027 음력 재일 달력 받기 →</a></div>
+  </footer>
+</main>
+
+<div class="dock"><button class="big" id="addBtn" type="button">연등 달기</button></div>
+
+<div class="veil" id="veil" hidden><div class="sheet" id="sheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div></div>
+<p class="sr" aria-live="polite" id="live"></p>
+
+<script>
+(() => {
+"use strict";
+/* ── 연등 색 ── */
+const COLORS = {
+  pink:  {n:"분홍", a:"#ffd0dc", b:"#e4789a", d:"#9e3d5c", glow:"rgba(255,150,180,.55)"},
+  orange:{n:"주황", a:"#ffd9a8", b:"#ee9445", d:"#a85a1c", glow:"rgba(255,170,90,.55)"},
+  yellow:{n:"노랑", a:"#fff1b8", b:"#ecc653", d:"#a3801c", glow:"rgba(255,220,120,.55)"},
+  green: {n:"연두", a:"#e2f3c8", b:"#93c66a", d:"#55833a", glow:"rgba(180,235,140,.45)"},
+  sky:   {n:"하늘", a:"#d8ecfa", b:"#7bb3e3", d:"#3e70a6", glow:"rgba(150,200,255,.45)"},
+  white: {n:"흰빛", a:"#ffffff", b:"#ebe5d6", d:"#a8a090", glow:"rgba(255,245,220,.55)"}
+};
+const LIVE_COLORS = ["pink","orange","yellow","green","sky"];
+/* 카카오톡 공유: 키는 build_yeondeung_app.py가 넣는다(비어 있으면 카카오 버튼을 숨긴다) */
+const KAKAO_KEY = "9d7244a5ae4d12a4f27a9ba9dd66902b";
+const APP_URL = "https://tellrza-design.github.io/maeumbada-apps/yeondeung/";
+const CHIPS = {
+  chuk:["가족 모두 건강하기를","하는 일이 잘 풀리기를","시험에 붙기를","아이들이 잘 자라기를","마음이 편안하기를"],
+  yeong:["극락왕생하시기를","편히 쉬시기를","고맙습니다, 보고 싶습니다"]
+};
+
+/* ── 연등 그림(연꽃등): 몸통 위에 꽃잎을 네 줄로 덮는다 ── */
+function petal(x, y, h, w, c){
+  const tilt = ((x - 50) * 0.55).toFixed(1);
+  return `<path transform="rotate(${tilt} ${x} ${y})" d="M${x} ${y} C${x-w} ${y-h*.45},${x-w*.35} ${y-h*.85},${x} ${y-h} C${x+w*.35} ${y-h*.85},${x+w} ${y-h*.45},${x} ${y}Z" fill="url(#p-${c})" stroke="${COLORS[c].d}" stroke-opacity=".35" stroke-width=".6"/>`;
+}
+function lanternDefs(){
+  let s = `<radialGradient id="inner"><stop offset="0" stop-color="#fffbe6" stop-opacity=".95"/><stop offset=".55" stop-color="#ffe7a6" stop-opacity=".45"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>`;
+  for (const [k, c] of Object.entries(COLORS)) {
+    s += `<linearGradient id="p-${k}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${c.b}"/><stop offset="1" stop-color="${c.a}"/></linearGradient>`;
+    s += `<radialGradient id="b-${k}" cx=".5" cy=".45"><stop offset="0" stop-color="${c.b}"/><stop offset="1" stop-color="${c.d}"/></radialGradient>`;
+    s += `<radialGradient id="h-${k}"><stop offset="0" stop-color="${c.a}" stop-opacity=".55"/><stop offset="1" stop-color="${c.b}" stop-opacity="0"/></radialGradient>`;
+    const rows = [
+      {y:47, h:20, w:7,   xs:[39,50,61]},
+      {y:63, h:24, w:8.5, xs:[27,38.5,50,61.5,73]},
+      {y:81, h:26, w:9,   xs:[21,32.5,44,56,67.5,79]},
+      {y:98, h:26, w:8.5, xs:[18,28.5,39,50,61,71.5,82]}
+    ];
+    let petals = "";
+    for (const r of rows) for (const x of r.xs) petals += petal(x, r.y, r.h, r.w, k);
+    s += `<symbol id="L-${k}" viewBox="0 0 100 150" overflow="visible">
+      <circle cx="50" cy="68" r="52" fill="url(#h-${k})" style="opacity:var(--halo,0)"/>
+      <line x1="50" y1="0" x2="50" y2="32" stroke="#6b5d40" stroke-width="1.4"/>
+      <ellipse cx="50" cy="68" rx="31" ry="32" fill="url(#b-${k})"/>
+      ${petals}
+      <path d="M50 30 C42 30,38 34,36 37 C42 36,46 37,50 39 C54 37,58 36,64 37 C62 34,58 30,50 30Z" fill="#3e7a48"/>
+      <path d="M28 98 C36 106,44 107,50 104 C56 107,64 106,72 98 C64 101,56 101,50 99 C44 101,36 101,28 98Z" fill="#3e7a48"/>
+      <circle cx="50" cy="68" r="30" fill="url(#inner)" style="opacity:var(--inner,.75)"/>
+      <line x1="50" y1="104" x2="50" y2="114" stroke="#b8423a" stroke-width="1.4"/>
+      <rect x="40.5" y="113" width="19" height="30" rx="1.5" fill="#f4ecd8" stroke="#c9bb98" stroke-width=".6"/>
+      <line x1="44" y1="120" x2="56" y2="120" stroke="#b9a983" stroke-width=".8"/>
+      <line x1="44" y1="126" x2="56" y2="126" stroke="#b9a983" stroke-width=".8"/>
+      <line x1="44" y1="132" x2="53" y2="132" stroke="#b9a983" stroke-width=".8"/>
+    </symbol>`;
+  }
+  return s;
+}
+const DEFS = lanternDefs();
+document.getElementById("defs").innerHTML = DEFS;
+const lanSVG = c => `<svg viewBox="0 0 100 150" aria-hidden="true"><use href="#L-${c}"/></svg>`;
+
+/* ── 저장(이 휴대폰에만) ── */
+const KEY = "soweon-yeondeung.v1";
+let items = [];
+try { items = JSON.parse(localStorage.getItem(KEY) || "[]"); if (!Array.isArray(items)) items = []; } catch (e) { items = []; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} };
+const pad = n => String(n).padStart(2, "0");
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fmt = k => { const [y,m,d] = k.split("-"); return `${y}년 ${+m}월 ${+d}일`; };
+const isLit = it => it.lastLit === dayKey();
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+function eul(word){ // 을/를
+  const ch = word.trim().slice(-1); const code = ch.charCodeAt(0);
+  if (code < 0xAC00 || code > 0xD7A3) return word + "을(를)";
+  return word + ((code - 0xAC00) % 28 ? "을" : "를");
+}
+const live = t => { document.getElementById("live").textContent = t; };
+
+/* ── 배경: 남들이 단 연등 세 줄 ── */
+function drawAmbient(){
+  const svg = document.getElementById("ambient");
+  const W = Math.max(320, svg.clientWidth || innerWidth), H = 250;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const lines = [
+    {y:10,  sag:16, gap:40, size:30, op:.45, blur:1.4},
+    {y:62,  sag:22, gap:54, size:44, op:.6,  blur:.8},
+    {y:128, sag:28, gap:72, size:62, op:.85, blur:0}
+  ];
+  let out = "", seed = 7;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const palette = ["pink","orange","yellow","green","sky","pink","orange","white"];
+  for (const L of lines) {
+    const pathY = x => L.y + L.sag * 4 * (x / W) * (1 - x / W);
+    out += `<path d="M0 ${L.y} Q${W/2} ${L.y + L.sag*2} ${W} ${L.y}" fill="none" stroke="#4d4432" stroke-width="1.2" opacity="${L.op}"/>`;
+    out += `<g opacity="${L.op}" ${L.blur ? `style="filter:blur(${L.blur}px)"` : ""}>`;
+    const n = Math.floor(W / L.gap); const off = (W - (n - 1) * L.gap) / 2 + (rnd() - .5) * 10;
+    for (let i = 0; i < n; i++) {
+      const x = off + i * L.gap, y = pathY(x);
+      const c = palette[Math.floor(rnd() * palette.length)];
+      const w = L.size, h = w * 1.5;
+      out += `<g class="sway" style="--d:${(5 + rnd()*4).toFixed(1)}s;--dl:${(-rnd()*6).toFixed(1)}s;--halo:.9;--inner:.8"><use href="#L-${c}" x="${(x - w/2).toFixed(1)}" y="${(y - h*0.05).toFixed(1)}" width="${w}" height="${h}"/></g>`;
+    }
+    out += `</g>`;
+  }
+  svg.innerHTML = out;
+}
+
+/* ── 내 연등 목록 ── */
+function render(){
+  const rows = document.getElementById("rows");
+  const lit = items.filter(isLit).length;
+  document.getElementById("status").innerHTML = items.length
+    ? `<span>단 등 <b>${items.length}</b>개</span><span>오늘 켠 초 <b>${lit}</b>개</span>` : "";
+  const notice = document.getElementById("notice");
+  const out = items.length - lit;
+  notice.hidden = !(items.length && out);
+  notice.textContent = out ? `초가 다 탄 등이 ${out}개 있습니다. 등을 누르시면 오늘의 초를 켤 수 있습니다.` : "";
+
+  if (!items.length) {
+    rows.innerHTML = `<div class="empty">${`<div class="lan">${lanSVG("yellow")}</div>`}<div>아직 단 등이 없습니다.<br>아래 <b style="color:var(--candle)">연등 달기</b>를 눌러 첫 등을 다세요.</div></div>`;
+    return;
+  }
+  const per = matchMedia("(min-width:560px)").matches ? 4 : 3;
+  let html = "";
+  for (let i = 0; i < items.length; i += per) {
+    html += `<div class="rope">`;
+    for (const it of items.slice(i, i + per)) {
+      const on = isLit(it);
+      html += `<button type="button" class="item ${on ? "lit" : ""}" data-id="${it.id}" aria-label="${esc(it.name)} 연등, ${on ? "오늘 초를 켰습니다" : "초가 꺼졌습니다"}">
+        <div class="lan ${on ? "on" : ""}" style="--glow:${COLORS[it.color].glow};--d:${(5 + (it.id % 7) * .5)}s;--dl:-${it.id % 5}s">${lanSVG(it.color)}</div>
+        <span class="name">${esc(it.name)}</span><span class="state">${on ? "오늘 밝힘" : "초가 꺼짐"}</span></button>`;
+    }
+    html += `</div>`;
+  }
+  rows.innerHTML = html;
+}
+document.getElementById("rows").addEventListener("click", e => {
+  const b = e.target.closest(".item"); if (b) openDetail(+b.dataset.id);
+});
+
+/* ── 창 열고 닫기 ── */
+const veil = document.getElementById("veil"), sheet = document.getElementById("sheet");
+let lastFocus = null;
+function openSheet(html){
+  lastFocus = document.activeElement;
+  sheet.innerHTML = html; veil.hidden = false; document.body.style.overflow = "hidden";
+  sheet.scrollTop = 0; sheet.focus({preventScroll:true});
+}
+function closeSheet(){
+  veil.hidden = true; sheet.innerHTML = ""; document.body.style.overflow = "";
+  lastFocus && lastFocus.focus && lastFocus.focus();
+}
+veil.addEventListener("click", e => { if (e.target === veil) closeSheet(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !veil.hidden) closeSheet(); });
+
+/* ── 연등 달기: ① 고르고 쓰기 → ② 초 켜기 ── */
+let draft = null;
+document.getElementById("addBtn").addEventListener("click", () => {
+  draft = {kind:"chuk", color:"pink", name:"", wish:""};
+  stepWrite();
+});
+function stepWrite(){
+  const d = draft;
+  const sw = d.kind === "chuk"
+    ? `<div><div style="font-weight:700;margin-bottom:8px">등 색을 골라 주세요</div><div class="colors">${LIVE_COLORS.map(k =>
+        `<button type="button" class="sw" data-c="${k}" aria-pressed="${d.color === k}"><i style="background:${COLORS[k].b}"></i>${COLORS[k].n}</button>`).join("")}</div></div>`
+    : `<p class="sub" style="margin:0">영가등은 예로부터 흰 등으로 밝힙니다.</p>`;
+  openSheet(`
+    <h2 id="sheetTitle">어떤 등을 다시겠어요?</h2>
+    <div class="kinds">
+      <button type="button" class="kind" data-k="chuk" aria-pressed="${d.kind === "chuk"}"><b>축원등</b><small>살아 계신 분의<br>건강과 소원을 빕니다</small></button>
+      <button type="button" class="kind" data-k="yeong" aria-pressed="${d.kind === "yeong"}"><b>영가등</b><small>먼저 가신 분의<br>극락왕생을 빕니다</small></button>
+    </div>
+    ${sw}
+    <label class="f">누구를 위한 등인가요?
+      <input id="fName" maxlength="12" value="${esc(d.name)}" placeholder="${d.kind === "chuk" ? "예: 어머니, 우리 가족, 나" : "예: 아버님, 할머니"}" autocomplete="off">
+    </label>
+    <label class="f">소원을 적어 주세요
+      <textarea id="fWish" rows="2" maxlength="60" placeholder="${d.kind === "chuk" ? "예: 어머님 무릎이 덜 아프시기를" : "예: 아버님 좋은 곳에서 편히 쉬시기를"}">${esc(d.wish)}</textarea>
+      <small id="cnt">${d.wish.length}/60</small>
+    </label>
+    <div class="chips" aria-label="자주 쓰는 소원">${CHIPS[d.kind].map(t => `<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+    <button type="button" class="big" id="next">다음 — 초 켜러 가기</button>
+    <button type="button" class="link" id="cancel">그만두기</button>`);
+  const keep = () => { d.name = sheet.querySelector("#fName").value; d.wish = sheet.querySelector("#fWish").value; };
+  sheet.querySelectorAll(".kind").forEach(b => b.onclick = () => { keep(); d.kind = b.dataset.k; d.color = d.kind === "yeong" ? "white" : (d.color === "white" ? "pink" : d.color); stepWrite(); });
+  sheet.querySelectorAll(".sw").forEach(b => b.onclick = () => { d.color = b.dataset.c; sheet.querySelectorAll(".sw").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+  const wish = sheet.querySelector("#fWish");
+  wish.oninput = () => { sheet.querySelector("#cnt").textContent = `${wish.value.length}/60`; };
+  sheet.querySelectorAll(".chips button").forEach(b => b.onclick = () => { wish.value = b.dataset.t; wish.oninput(); });
+  sheet.querySelector("#cancel").onclick = closeSheet;
+  sheet.querySelector("#next").onclick = () => {
+    keep();
+    d.name = d.name.trim() || (d.kind === "chuk" ? "우리 가족" : "먼저 가신 분");
+    d.wish = d.wish.trim() || CHIPS[d.kind][0];
+    stepLight();
+  };
+}
+function stepLight(){
+  const d = draft;
+  openSheet(`
+    <h2 id="sheetTitle">초를 켜 주세요</h2>
+    <p class="sub">${esc(eul(d.name))} 위한 ${d.kind === "chuk" ? "축원등" : "영가등"}</p>
+    <div class="stage">
+      <div class="lan" id="pv" style="--glow:${COLORS[d.color].glow}">${lanSVG(d.color)}</div>
+      <div class="candle" id="cd"><div class="flame"></div></div>
+    </div>
+    <div class="wishcard"><div class="wish">“${esc(d.wish)}”</div></div>
+    <div id="act" style="display:grid;gap:10px">
+      <button type="button" class="big" id="light">초 켜기</button>
+      <button type="button" class="link" id="back">소원 고치기</button>
+    </div>`);
+  sheet.querySelector("#back").onclick = stepWrite;
+  sheet.querySelector("#light").onclick = () => {
+    const btn = sheet.querySelector("#light"); btn.disabled = true; btn.textContent = "초가 켜집니다…";
+    sheet.querySelector("#back").hidden = true;
+    const cd = sheet.querySelector("#cd"), pv = sheet.querySelector("#pv");
+    const quick = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    cd.classList.add("lit");
+    setTimeout(() => cd.classList.add("rise"), quick ? 0 : 900);
+    setTimeout(() => pv.classList.add("on"), quick ? 0 : 1300);
+    setTimeout(() => {
+      const id = Date.now();
+      const today = dayKey();
+      items.push({id, kind:d.kind, color:d.color, name:d.name, wish:d.wish, created:today, lastLit:today, days:1});
+      save(); render();
+      live("연등이 밝혀졌습니다.");
+      sheet.querySelector("#act").innerHTML = `
+        <p class="wishcard fade-in" style="margin:0"><span class="meta">등이 밝혀졌습니다. 처마 아래에 걸어 두었습니다.</span></p>
+        <button type="button" class="big fade-in" id="done">등 보러 가기</button>
+        ${shareButtons("fade-in")}`;
+      sheet.querySelector("#done").onclick = () => { closeSheet(); setTimeout(() => { const el = document.querySelector(`.item[data-id="${id}"]`); el && el.scrollIntoView({behavior:"smooth", block:"center"}); }, 50); };
+      bindShare(() => items.find(x => x.id === id));
+      sheet.querySelector("#done").focus();
+    }, quick ? 200 : 2500);
+  };
+}
+
+/* ── 등 자세히 보기 · 오늘의 초 다시 켜기 ── */
+function openDetail(id){
+  const it = items.find(x => x.id === id); if (!it) return;
+  const on = isLit(it);
+  openSheet(`
+    <h2 id="sheetTitle">${esc(eul(it.name))} 위한 ${it.kind === "chuk" ? "축원등" : "영가등"}</h2>
+    <div class="stage" style="min-height:250px">
+      <div class="lan ${on ? "on" : ""}" id="pv" style="--glow:${COLORS[it.color].glow}">${lanSVG(it.color)}</div>
+    </div>
+    <div class="wishcard">
+      <div class="wish">“${esc(it.wish)}”</div>
+      <div class="meta">${fmt(it.created)}에 처음 밝힘 · 초를 켠 날 <b style="color:var(--candle)">${it.days}</b>일</div>
+    </div>
+    ${on ? `<button type="button" class="big" disabled>오늘의 초가 타고 있습니다</button>`
+         : `<button type="button" class="big" id="relight">오늘의 초 켜기</button>`}
+    ${shareButtons()}
+    <button type="button" class="ghost" id="close">닫기</button>
+    <button type="button" class="link" id="down">등 내리기</button>`);
+  const re = sheet.querySelector("#relight");
+  if (re) re.onclick = () => {
+    it.lastLit = dayKey(); it.days = (it.days || 0) + 1; save(); render();
+    sheet.querySelector("#pv").classList.add("on");
+    re.disabled = true; re.textContent = "오늘의 초를 켰습니다";
+    sheet.querySelector(".meta b").textContent = it.days;
+    live("오늘의 초를 켰습니다.");
+  };
+  bindShare(() => it);
+  sheet.querySelector("#close").onclick = closeSheet;
+  let armed = null;
+  const down = sheet.querySelector("#down");
+  down.onclick = () => {
+    if (!armed) {
+      down.textContent = "한 번 더 누르시면 등을 내립니다";
+      armed = setTimeout(() => { armed = null; down.textContent = "등 내리기"; }, 4000);
+      return;
+    }
+    clearTimeout(armed);
+    items = items.filter(x => x.id !== id); save(); render(); closeSheet(); live("등을 내렸습니다.");
+  };
+}
+
+/* ── 가족에게 보내기 ── */
+const KAKAO_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#191600" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>`;
+function shareButtons(extraClass = ""){
+  return KAKAO_KEY
+    ? `<div class="shares ${extraClass}"><button type="button" class="kakao" id="kshare">${KAKAO_ICON}카카오톡으로 보내기</button><button type="button" class="ghost" id="share">사진으로 보내기 · 저장</button></div>`
+    : `<div class="shares ${extraClass}"><button type="button" class="ghost" id="share">가족에게 보내기</button></div>`;
+}
+function bindShare(getItem){
+  const s1 = sheet.querySelector("#share"); if (s1) s1.onclick = () => shareCard(getItem());
+  const s2 = sheet.querySelector("#kshare"); if (s2) s2.onclick = () => kakaoShare(getItem());
+}
+let kakaoReady = null;
+function loadKakao(){
+  if (kakaoReady) return kakaoReady;
+  kakaoReady = new Promise((res, rej) => {
+    if (window.Kakao) return res(window.Kakao);
+    const sc = document.createElement("script");
+    sc.src = "https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js"; sc.crossOrigin = "anonymous";
+    sc.onload = () => res(window.Kakao); sc.onerror = () => { kakaoReady = null; rej(new Error("sdk")); };
+    document.head.appendChild(sc);
+  }).then(K => { if (!K.isInitialized()) K.init(KAKAO_KEY); return K; });
+  return kakaoReady;
+}
+async function kakaoShare(it){
+  if (!it) return;
+  const btn = sheet.querySelector("#kshare"); const label = btn.innerHTML;
+  btn.disabled = true; btn.textContent = "카카오톡을 여는 중…";
+  const done = msg => { if (msg) { btn.textContent = msg; setTimeout(() => { btn.innerHTML = label; btn.disabled = false; }, 2500); } else { btn.innerHTML = label; btn.disabled = false; } };
+  try {
+    const [K, blob] = await Promise.all([loadKakao(), makeCard(it)]);
+    let imageUrl = APP_URL + "og.png", w = 1200, h = 630;
+    try {
+      const up = await K.Share.uploadImage({file:[new File([blob], "yeondeung.png", {type:"image/png"})]});
+      imageUrl = up.infos.original.url; w = 1080; h = 1350;
+    } catch (e) {}
+    const link = {mobileWebUrl:APP_URL, webUrl:APP_URL};
+    K.Share.sendDefault({
+      objectType:"feed",
+      content:{title:`${eul(it.name)} 위해 ${it.kind === "chuk" ? "축원등" : "영가등"} 하나 밝혔습니다`,
+               description:`“${it.wish}”\n온라인 연등 달기 · 무료, 가입 없음`, imageUrl, imageWidth:w, imageHeight:h, link},
+      buttons:[{title:"나도 연등 달기", link}]
+    });
+    done();
+  } catch (e) { done("카카오톡 연결이 어렵습니다. 아래 사진 보내기를 써 주세요"); }
+}
+
+/* 공유 그림 한 장(1080×1350)을 만든다 */
+async function makeCard(it){
+    try { await document.fonts.ready; } catch (e) {}
+    const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const g = cv.getContext("2d");
+    const bg = g.createRadialGradient(W/2, 0, 50, W/2, 300, 1300); bg.addColorStop(0, "#1f2944"); bg.addColorStop(.6, "#0d1220"); bg.addColorStop(1, "#0a0e19");
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#1a1c24"; g.fillRect(0, 0, W, 64);
+    const dan = ["#2f7362","#e8e2cf","#a3362c","#e8e2cf","#2d4f86","#e8e2cf"], dw = [52,4,16,4,28,4];
+    for (let x = 0, i = 0; x < W; i++) { g.fillStyle = dan[i % 6]; g.fillRect(x, 64, dw[i % 6], 24); x += dw[i % 6]; }
+    for (let x = 22; x < W; x += 44) { g.beginPath(); g.arc(x, 104, 15, 0, 7); g.fillStyle = "#2f7362"; g.fill(); g.beginPath(); g.arc(x, 104, 9, 0, 7); g.fillStyle = "#e8e2cf"; g.fill(); g.beginPath(); g.arc(x, 104, 6, 0, 7); g.fillStyle = "#a3362c"; g.fill(); }
+    // 머리 글: 무엇인지 한눈에
+    g.textAlign = "center";
+    g.fillStyle = "#ffd98a"; g.font = '800 84px "Nanum Myeongjo", AppleMyungjo, serif';
+    g.shadowColor = "rgba(255,200,110,.45)"; g.shadowBlur = 24;
+    g.fillText("온라인 연등 달기", W/2, 232);
+    g.shadowBlur = 0;
+    const halo = g.createRadialGradient(W/2, 520, 20, W/2, 520, 360);
+    halo.addColorStop(0, "rgba(255,236,190,.55)"); halo.addColorStop(1, "rgba(255,200,120,0)");
+    g.fillStyle = halo; g.fillRect(0, 260, W, 640);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 150" width="400" height="600"><defs>${DEFS}</defs><use href="#L-${it.color}"/></svg>`
+      .replace(/style="opacity:var\(--halo,0\)"/g, 'opacity="0"').replace(/style="opacity:var\(--inner,\.75\)"/g, 'opacity=".8"');
+    const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); });
+    g.drawImage(img, W/2 - 170, 270, 340, 510);
+    g.fillStyle = "#efe6d2"; g.font = '800 58px "Nanum Myeongjo", AppleMyungjo, serif';
+    g.fillText(`${eul(it.name)} 위해`, W/2, 885);
+    g.fillText(`${it.kind === "chuk" ? "축원등" : "영가등"} 하나 밝혔습니다`, W/2, 962);
+    g.fillStyle = "#ffefc2"; g.font = '700 48px "Nanum Myeongjo", AppleMyungjo, serif';
+    wrap(g, `“${it.wish}”`, W - 200).slice(0, 3).forEach((ln, i) => g.fillText(ln, W/2, 1065 + i * 66));
+    g.fillStyle = "#a9adb8"; g.font = '400 32px "Noto Sans KR", "Apple SD Gothic Neo", sans-serif';
+    g.fillText(`${fmt(dayKey())} · 소원 연등`, W/2, 1295);
+    return await new Promise(r => cv.toBlob(r, "image/png"));
+}
+
+async function shareCard(it){
+  if (!it) return;
+  const btn = sheet.querySelector("#share"); const label = btn ? btn.textContent : "";
+  if (btn) { btn.disabled = true; btn.textContent = "그림을 만드는 중…"; }
+  const back = msg => { if (!btn) return; if (msg) { btn.textContent = msg; setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 2500); } else { btn.textContent = label; btn.disabled = false; } };
+  try {
+    const blob = await makeCard(it);
+    const file = new File([blob], "소원연등.png", {type:"image/png"});
+    if (navigator.canShare && navigator.canShare({files:[file]})) {
+      try { await navigator.share({files:[file], title:"온라인 연등 달기", text:`온라인 연등 달기 — 나도 달기: ${APP_URL}`}); } catch (e) {}
+      back();
+    } else {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "소원연등.png";
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      back("그림을 저장했습니다");
+    }
+  } catch (e) { back("이 기기에서는 보내기가 어렵습니다"); }
+}
+function wrap(g, text, max){
+  // 띄어쓰기 단위로 줄을 바꾸고, 한 낱말이 한 줄보다 길 때만 글자 단위로 자른다
+  const out = []; let cur = "";
+  for (const word of text.split(" ")) {
+    const next = cur ? cur + " " + word : word;
+    if (g.measureText(next).width <= max) { cur = next; continue; }
+    if (cur) out.push(cur);
+    cur = "";
+    for (const ch of word) { if (g.measureText(cur + ch).width > max && cur) { out.push(cur); cur = ch; } else cur += ch; }
+  }
+  if (cur) out.push(cur); return out;
+}
+
+/* ── 부처님오신날까지 ── */
+function dday(){
+  const target = new Date(2027, 4, 13); const now = new Date(); now.setHours(0,0,0,0);
+  const n = Math.round((target - now) / 864e5);
+  document.getElementById("dday").textContent = n > 0 ? `부처님오신날(2027년 5월 13일)까지 ${n}일` : n === 0 ? "오늘은 부처님오신날입니다" : "";
+}
+
+drawAmbient(); render(); dday();
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawAmbient(); render(); }, 200); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { render(); dday(); } });
+})();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) { addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {})); }
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "name": "마음바다 염주",
+  "short_name": "마음바다 염주",
+  "lang": "ko",
+  "description": "한 번 누를 때마다 한 알씩 넘기는 108알 염주",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1a24",
+  "theme_color": "#0f1a24",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>마음바다 염주</title>
+<meta name="description" content="한 번 누를 때마다 한 알씩 넘기는 108알 염주. 마음바다가 만들었습니다.">
+<meta name="theme-color" content="#0f1a24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="마음바다 염주">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tellrza-design.github.io/maeumbada-apps/yeomju/">
+<meta property="og:title" content="온라인 108 염주 — 마음바다 염주">
+<meta property="og:description" content="한 번 누를 때마다 한 알씩. 108알을 다 돌리면 경전 한 구절이 나옵니다.">
+<meta property="og:image" content="https://tellrza-design.github.io/maeumbada-apps/yeomju/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="마음바다">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tellrza-design.github.io/maeumbada-apps/yeomju/og.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}*{box-sizing:border-box}</style>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/* 밤 법당의 먹빛 바다 위로 단향 염주 한 줄. 한 화면 앱, 가운데 염주 고리, 아래 큰 버튼 */
+:root{
+  --sea:#0f1a24;        /* 밤바다 먹빛 */
+  --sea-2:#162533;      /* 한 겹 밝은 물빛 */
+  --ink:#e9e2d4;        /* 한지빛 글자 */
+  --ink-dim:#a8b0b4;    /* 흐린 글자 */
+  --wood:#a8734a;       /* 단향 나무 알 */
+  --wood-hi:#d9a877;    /* 알의 빛 받은 면 */
+  --tassel:#b8423a;     /* 술·모주 붉은빛 */
+  --line:#2a3a48;
+  --display:"Nanum Myeongjo","AppleMyungjo","Batang",serif;
+  --body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--sea);color:var(--ink);font-family:var(--body);font-size:18px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:14px;padding-block:18px 22px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:800;font-size:1.6rem;margin:0;letter-spacing:.02em}
+h1 small{display:block;font-family:var(--body);font-weight:400;font-size:.82rem;color:var(--ink-dim);letter-spacing:0;margin-top:2px}
+.sound{font:600 1rem var(--body);color:var(--ink);background:var(--sea-2);border:1px solid var(--line);border-radius:999px;padding:10px 16px;cursor:pointer}
+.sound[aria-pressed="false"]{color:var(--ink-dim)}
+.phrases{display:flex;gap:8px;flex-wrap:wrap}
+.phrases button{font:600 1.05rem var(--body);color:var(--ink-dim);background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
+.phrases button[aria-pressed="true"]{color:var(--sea);background:var(--wood-hi);border-color:var(--wood-hi)}
+.stage{position:relative;flex:1;min-height:330px;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;cursor:pointer;touch-action:manipulation}
+canvas{width:min(100%,440px);height:auto;aspect-ratio:1;display:block}
+.center{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center}
+.count{font-family:var(--display);font-weight:800;font-size:clamp(3.6rem,16vw,5.2rem);line-height:1;font-variant-numeric:tabular-nums}
+/* 숫자는 염주 고리의 정중앙에, "/ 108"과 염불은 그 아래에 따로 놓아 숫자 위치가 흔들리지 않게 */
+.center .count{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.sub{position:absolute;left:50%;top:calc(50% + clamp(1.9rem,8vw,2.7rem));transform:translateX(-50%);text-align:center;white-space:nowrap}
+.of{font:700 1.05rem var(--body);color:var(--ink-dim);font-variant-numeric:tabular-nums}
+.chant{font-family:var(--display);font-weight:700;font-size:1.25rem;color:var(--wood-hi);min-height:1.5em;margin-top:2px;transition:opacity .5s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:var(--sea-2);border-radius:12px;padding:10px 4px}
+.stats b{display:block;font:700 1.5rem var(--body);font-variant-numeric:tabular-nums}
+.stats small{color:var(--ink-dim);font-size:.85rem}
+.go{font:700 1.45rem var(--body);color:var(--sea);background:var(--wood-hi);border:0;border-radius:16px;padding:20px;cursor:pointer;box-shadow:0 3px 0 #7d5233}
+.go:active{transform:translateY(2px);box-shadow:0 1px 0 #7d5233}
+.go:focus-visible,.sound:focus-visible,.phrases button:focus-visible,.reset:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.bgm{background:var(--sea-2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:10px}
+.bgm-row{display:flex;align-items:center;gap:10px}
+.bgm-row button{font:700 1.1rem var(--body);color:var(--ink);background:var(--sea);border:1px solid var(--line);border-radius:10px;min-width:48px;height:48px;cursor:pointer}
+.bgm-row button:focus-visible,.bgm input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.bgm-play[aria-pressed="true"]{background:var(--wood-hi)!important;color:var(--sea)!important;border-color:var(--wood-hi)!important}
+.bgm-name{flex:1;min-width:0;text-align:center}
+.bgm-name b{display:block;font:700 1.1rem var(--body)}
+.bgm-name small{color:var(--ink-dim);font-size:.85rem}
+.bgm label{color:var(--ink-dim);font-size:.9rem;white-space:nowrap}
+.bgm input[type=range]{flex:1;min-width:0;accent-color:var(--wood-hi);height:32px}
+.hint{color:var(--ink-dim);font-size:.9rem;text-align:center;margin:0}
+.reset{background:none;border:0;color:var(--ink-dim);font:400 .9rem var(--body);text-decoration:underline;cursor:pointer;justify-self:center}
+.done{position:fixed;inset:0;background:rgba(8,14,20,.86);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left,0px));z-index:5}
+.card{background:var(--sea-2);border:1px solid var(--line);border-radius:18px;max-width:460px;padding:28px 24px;text-align:center;display:grid;gap:14px}
+.card h2{font-family:var(--display);font-weight:800;font-size:1.7rem;margin:0;word-break:keep-all}
+.verse{font-family:var(--display);font-weight:700;font-size:1.3rem;color:var(--wood-hi);line-height:1.6;margin:0}
+.verse-src{color:var(--ink-dim);font-size:.9rem;margin:-6px 0 0}
+.card p{margin:0;line-height:1.6}
+.card .go{font-size:1.2rem;padding:16px}
+.more{color:var(--ink);font-size:.95rem}
+.shares{display:grid;gap:10px}
+.kakao{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font:700 1.15rem var(--body);color:#191600;background:#fee500;border:0;border-radius:14px;padding:15px;cursor:pointer}
+.kakao svg{width:22px;height:22px}
+.kakao:disabled{opacity:.7}
+.ghost{display:block;width:100%;font:600 1.05rem var(--body);color:var(--ink);background:var(--sea);border:1px solid var(--line);border-radius:14px;padding:13px;cursor:pointer}
+.kakao:focus-visible,.ghost:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.more a{color:var(--wood-hi)}
+@media (prefers-reduced-motion:reduce){.chant{transition:none}}
+</style>
+
+<div class="app">
+  <header>
+    <h1>마음바다 염주<small>한 번 누를 때마다 한 알씩 넘어갑니다</small></h1>
+    <button class="sound" id="sound" aria-pressed="true">알 소리 켜짐</button>
+  </header>
+
+  <div class="phrases" role="group" aria-label="염불 고르기" id="phrases">
+    <button data-p="나무아미타불" aria-pressed="true">나무아미타불</button>
+    <button data-p="관세음보살" aria-pressed="false">관세음보살</button>
+    <button data-p="석가모니불" aria-pressed="false">석가모니불</button>
+    <button data-p="" aria-pressed="false">숨만 세기</button>
+  </div>
+
+  <div class="stage" id="stage" aria-label="염주, 누르면 한 알 넘김" role="button" tabindex="0">
+    <canvas id="c" width="880" height="880"></canvas>
+    <div class="center">
+      <div class="count" id="count">0</div>
+      <div class="sub"><div class="of">/ 108</div><div class="chant" id="chant">&nbsp;</div></div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div><b id="rounds">0</b><small>오늘 돌린 바퀴</small></div>
+    <div><b id="today">0</b><small>오늘 넘긴 알</small></div>
+    <div><b id="days">1</b><small>함께한 날</small></div>
+  </div>
+
+  <button class="go" id="go">한 알 넘기기</button>
+  <p class="hint">염주나 아래 단추를 누르세요. 자판의 띄어쓰기 키로도 넘어갑니다.</p>
+
+  <section class="bgm" aria-label="배경 소리">
+    <div class="bgm-row">
+      <button id="bgPrev" aria-label="이전 배경 소리">◀</button>
+      <div class="bgm-name"><b id="bgName">풍경과 바람</b><small id="bgDesc">처마 끝 풍경이 바람에 흔들리는 소리</small></div>
+      <button id="bgNext" aria-label="다음 배경 소리">▶</button>
+    </div>
+    <div class="bgm-row">
+      <button id="bgPlay" class="bgm-play" aria-pressed="false" style="min-width:96px">틀기</button>
+      <label for="bgVol">소리 크기</label>
+      <input type="range" id="bgVol" min="0" max="100" step="5" value="50">
+    </div>
+  </section>
+  <button class="reset" id="reset">이번 바퀴 처음부터</button>
+</div>
+
+<div class="done" id="done" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+    <h2 id="doneTitle">108알, 한 바퀴를 돌렸습니다</h2>
+    <p class="verse" id="verse"></p>
+    <p class="verse-src" id="verseSrc"></p>
+    <p>잠시 숨을 고르고, 오늘 마음에 남은 사람을 한 명 떠올려 보세요.</p>
+    <button class="go" id="again">한 바퀴 더 돌리기</button>
+    <div class="shares" id="shares"></div>
+    <p class="more">손으로 경을 써 보고 싶다면 <a href="https://litt.ly/momomarket_official" target="_blank" rel="noopener" style="color:#e6c580;text-decoration:underline;font-weight:700">마음바다 사경 노트 받기 →</a></p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const TOTAL = 108;
+  const VERSES = [
+    ["色卽是空 空卽是色", "색즉시공 공즉시색 · 반야심경"],
+    ["心無罣礙 無罣礙故 無有恐怖", "심무가애 무가애고 무유공포 · 반야심경"],
+    ["應無所住 而生其心", "응무소주 이생기심 · 금강경 제10분"],
+    ["凡所有相 皆是虛妄", "범소유상 개시허망 · 금강경 제5분"],
+    ["過去心不可得 現在心不可得 未來心不可得", "과거심 불가득 현재심 불가득 미래심 불가득 · 금강경 제18분"],
+    ["一切有爲法 如夢幻泡影 如露亦如電 應作如是觀", "일체유위법 여몽환포영 여로역여전 응작여시관 · 금강경 제32분"]
+  ];
+
+  // 저장(이 기기에만, 실패해도 동작)
+  const KEY = "maumbada-yeomju-v1";
+  const todayStr = () => new Date().toLocaleDateString("ko-KR");
+  let st = { bead: 0, today: 0, rounds: 0, date: todayStr(), days: 1, phrase: "나무아미타불", sound: true };
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) st = Object.assign(st, s); } catch (e) {}
+  if (st.date !== todayStr()) { st.today = 0; st.rounds = 0; st.days += 1; st.date = todayStr(); }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+  const $ = id => document.getElementById(id);
+  /* 카카오톡 공유: 키는 build_yeomju_app.py가 넣는다(비어 있으면 카카오 버튼을 숨긴다) */
+  const KAKAO_KEY = "9d7244a5ae4d12a4f27a9ba9dd66902b";
+  const APP_URL = "https://tellrza-design.github.io/maeumbada-apps/yeomju/";
+  const cv = $("c"), ctx = cv.getContext("2d");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // 소리: 나무 알 부딪는 소리, 한 바퀴 끝 종소리 (직접 합성)
+  let ac = null;
+  const audio = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } return ac; };
+  function click() {
+    const a = audio(); if (!a || !st.sound) return;
+    const t = a.currentTime;
+    const buf = a.createBuffer(1, a.sampleRate * 0.05, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
+    const n = a.createBufferSource(); n.buffer = buf;
+    const bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1400; bp.Q.value = 3;
+    const g = a.createGain(); g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+    n.connect(bp).connect(g).connect(a.destination); n.start(t);
+    const o = a.createOscillator(), og = a.createGain(); o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(260, t + 0.08);
+    og.gain.setValueAtTime(0.18, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    o.connect(og).connect(a.destination); o.start(t); o.stop(t + 0.12);
+  }
+  function bell() {
+    const a = audio(); if (!a || !st.sound) return;
+    const t = a.currentTime;
+    [[196, 0.35], [392, 0.12], [588, 0.07], [785, 0.04]].forEach(([f, v]) => {
+      const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 4);
+      o.connect(g).connect(a.destination); o.start(t); o.stop(t + 4.1);
+    });
+  }
+  const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+  // 염주 그리기: 고리 위 24알이 보이고, 아래쪽(손가락 자리)으로 한 알씩 지나감
+  const SHOW = 16;
+  let offset = 0, target = 0, raf = 0;
+  function bead(x, y, r, lit, mother) {
+    const g = ctx.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
+    const css = getComputedStyle(document.documentElement);
+    const hi = mother ? "#e0786b" : css.getPropertyValue("--wood-hi").trim();
+    const base = mother ? css.getPropertyValue("--tassel").trim() : css.getPropertyValue("--wood").trim();
+    g.addColorStop(0, hi); g.addColorStop(.55, base); g.addColorStop(1, "#4a2f1e");
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+    if (lit) { ctx.lineWidth = 5; ctx.strokeStyle = "rgba(233,226,212,.75)"; ctx.stroke(); }
+  }
+  function draw() {
+    const W = cv.width, cx = W / 2, cy = W / 2, R = W * 0.37;
+    ctx.clearRect(0, 0, W, W);
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.strokeStyle = "rgba(168,115,74,.35)"; ctx.lineWidth = 3; ctx.stroke();
+    const step = Math.PI * 2 / SHOW;
+    for (let i = 0; i < SHOW; i++) {
+      const k = i - (offset % 1);
+      const ang = Math.PI / 2 - k * step;           // 아래(손가락 자리)에서 시작해 거꾸로 돈다
+      const x = cx + R * Math.cos(ang), y = cy + R * Math.sin(ang);
+      const idx = (Math.floor(offset) + i) % TOTAL;  // 이 알이 108알 중 몇 번째인가
+      const mother = idx === 0;
+      const r = mother ? W * 0.078 : W * 0.062;
+      bead(x, y, r, i === 0 && Math.abs(offset % 1) < .02, mother);
+    }
+    // 술
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--tassel").trim();
+    ctx.fillRect(cx - 7, cy + R + W * 0.08, 14, W * 0.04);
+  }
+  function animate() {
+    cancelAnimationFrame(raf);
+    const tick = () => {
+      const d = target - offset;
+      if (Math.abs(d) < 0.002 || reduce) { offset = target; draw(); return; }
+      offset += d * 0.22; draw(); raf = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+
+  // 배경 소리: 녹음 파일 없이 브라우저에서 직접 만든다(저작권 걱정 없음). 4곡을 넘겨 가며 고른다.
+  const TRACKS = [
+    { name: "풍경과 바람", desc: "처마 끝 풍경이 바람에 흔들리는 소리", make: wind },
+    { name: "싱잉볼", desc: "길게 울리는 놋그릇 소리", make: bowl },
+    { name: "목탁 박자", desc: "천천히 이어지는 목탁과 낮은 울림", make: moktak },
+    { name: "새벽 산사", desc: "계곡물 소리와 멀리서 울리는 범종", make: dawn }
+  ];
+  let bgOut = null, bgStop = null;
+  if (st.bgTrack == null) st.bgTrack = 0;
+  if (st.bgVol == null) st.bgVol = 50;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function noiseSrc(a) {
+    const len = a.sampleRate * 3, b = a.createBuffer(1, len, a.sampleRate), d = b.getChannelData(0);
+    let last = 0; for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
+    const s = a.createBufferSource(); s.buffer = b; s.loop = true; return s;
+  }
+  function tone(a, out, f, vol, dur, t, type) {
+    const o = a.createOscillator(), g = a.createGain(); o.type = type || "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function wind(a, out) {
+    const n = noiseSrc(a), lp = a.createBiquadFilter(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+    lp.type = "lowpass"; lp.frequency.value = 600; g.gain.value = 0.35; lfo.frequency.value = 0.07; lg.gain.value = 0.25;
+    lfo.connect(lg).connect(g.gain); n.connect(lp).connect(g).connect(out); n.start(); lfo.start();
+    const notes = [1046, 1175, 1397, 1568, 1760, 2093];
+    const iv = setInterval(() => { const t = a.currentTime, k = 1 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < k; i++) { const f = notes[Math.floor(Math.random() * notes.length)]; tone(a, out, f, 0.05, 3.5, t + i * rnd(0.12, 0.3)); tone(a, out, f * 2.76, 0.012, 1.5, t + i * 0.2); } }, 2600);
+    return () => { clearInterval(iv); n.stop(); lfo.stop(); };
+  }
+  function bowl(a, out) {
+    let i = 0;
+    const strike = () => { const t = a.currentTime, base = [196, 220.5, 174.6][i++ % 3];
+      [[1, 0.22], [1.006, 0.12], [2.71, 0.06], [5.1, 0.02]].forEach(([m, v]) => tone(a, out, base * m, v, 11, t)); };
+    strike(); const iv = setInterval(strike, 9000);
+    return () => clearInterval(iv);
+  }
+  function moktak(a, out) {
+    const hum = a.createOscillator(), hum2 = a.createOscillator(), hg = a.createGain();
+    hum.frequency.value = 98; hum2.frequency.value = 147; hg.gain.value = 0.05; hum.connect(hg); hum2.connect(hg); hg.connect(out); hum.start(); hum2.start();
+    let k = 0;
+    const tick = () => { const t = a.currentTime;
+      const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(300, t + 0.09);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+      o.connect(g).connect(out); o.start(t); o.stop(t + 0.2);
+      if (++k % 16 === 0) [[392, 0.08], [784, 0.03]].forEach(([f, v]) => tone(a, out, f, v, 4, t + 0.5)); };
+    const iv = setInterval(tick, 1100); tick();
+    return () => { clearInterval(iv); hum.stop(); hum2.stop(); };
+  }
+  function dawn(a, out) {
+    const n = noiseSrc(a), bp = a.createBiquadFilter(), g = a.createGain();
+    bp.type = "bandpass"; bp.frequency.value = 900; bp.Q.value = 0.6; g.gain.value = 0.28; n.connect(bp).connect(g).connect(out); n.start();
+    const bell = () => { const t = a.currentTime; [[65.4, 0.25], [130.8, 0.1], [196.8, 0.06], [262, 0.04], [345, 0.02]].forEach(([f, v]) => tone(a, out, f, v, 14, t)); };
+    bell(); const iv = setInterval(bell, 20000);
+    return () => { clearInterval(iv); n.stop(); };
+  }
+  function bgVolume() { if (bgOut) bgOut.gain.setTargetAtTime(Math.pow(st.bgVol / 100, 1.6) * 0.9, ac.currentTime, 0.1); }
+  function bgStart() {
+    const a = audio(); if (!a) return; a.state === "suspended" && a.resume();
+    if (!bgOut) { bgOut = a.createGain(); bgOut.connect(a.destination); }
+    bgStop && bgStop(); bgVolume(); bgStop = TRACKS[st.bgTrack].make(a, bgOut);
+  }
+  function bgHalt() { bgStop && bgStop(); bgStop = null; }
+  function bgRender() {
+    const tr = TRACKS[st.bgTrack]; $("bgName").textContent = tr.name; $("bgDesc").textContent = tr.desc;
+    const on = !!bgStop; $("bgPlay").textContent = on ? "멈추기" : "틀기"; $("bgPlay").setAttribute("aria-pressed", String(on));
+    $("bgVol").value = st.bgVol;
+  }
+  $("bgPlay").addEventListener("click", () => { bgStop ? bgHalt() : bgStart(); bgRender(); save(); });
+  const bgMove = d => { st.bgTrack = (st.bgTrack + d + TRACKS.length) % TRACKS.length; if (bgStop) bgStart(); bgRender(); save(); };
+  $("bgPrev").addEventListener("click", () => bgMove(-1));
+  $("bgNext").addEventListener("click", () => bgMove(1));
+  $("bgVol").addEventListener("input", e => { st.bgVol = +e.target.value; bgVolume(); save(); });
+  document.addEventListener("visibilitychange", () => { if (!ac) return; document.hidden ? ac.suspend() : ac.resume(); });
+
+  function render() {
+    $("count").textContent = st.bead;
+    $("rounds").textContent = st.rounds;
+    $("today").textContent = st.today.toLocaleString("ko-KR");
+    $("days").textContent = st.days;
+    $("sound").textContent = st.sound ? "알 소리 켜짐" : "알 소리 꺼짐";
+    $("sound").setAttribute("aria-pressed", String(st.sound));
+    document.querySelectorAll("#phrases button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.p === st.phrase)));
+  }
+
+  let chantTimer = 0;
+  function step() {
+    if (!$("done").hidden) return;
+    audio() && ac.state === "suspended" && ac.resume();
+    st.bead += 1; st.today += 1; target += 1; animate();
+    const c = $("chant"); c.textContent = st.phrase || " "; c.style.opacity = 1;
+    clearTimeout(chantTimer); chantTimer = setTimeout(() => (c.style.opacity = .25), 700);
+    if (st.bead >= TOTAL) {
+      st.rounds += 1; st.bead = TOTAL; bell(); buzz([60, 80, 60]);
+      const v = VERSES[(st.rounds - 1) % VERSES.length];
+      $("verse").textContent = v[0]; $("verseSrc").textContent = v[1];
+      $("done").hidden = false; $("again").focus();
+    } else { click(); buzz(12); }
+    render(); save();
+  }
+
+  $("stage").addEventListener("pointerdown", e => { e.preventDefault(); step(); });
+  $("go").addEventListener("click", step);
+  document.addEventListener("keydown", e => {
+    if ((e.code === "Space" || e.key === "Enter") && $("done").hidden && !e.target.closest(".phrases,.sound,.reset,.go,.bgm")) { e.preventDefault(); step(); }
+  });
+  $("again").addEventListener("click", () => { st.bead = 0; $("done").hidden = true; render(); save(); $("go").focus(); });
+  $("reset").addEventListener("click", () => { st.bead = 0; render(); save(); });
+  $("sound").addEventListener("click", () => { st.sound = !st.sound; render(); save(); });
+  $("phrases").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.phrase = b.dataset.p; render(); save(); });
+
+
+  /* ── 한 바퀴 다 돌린 것을 가족에게 알리기 ── */
+  const KAKAO_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#191600" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>';
+  $("shares").innerHTML = KAKAO_KEY
+    ? `<button type="button" class="kakao" id="kshare">${KAKAO_ICON}카카오톡으로 알리기</button><button type="button" class="ghost" id="pshare">사진으로 보내기 · 저장</button>`
+    : `<button type="button" class="ghost" id="pshare">가족에게 알리기</button>`;
+  const lastVerse = () => VERSES[(Math.max(st.rounds, 1) - 1) % VERSES.length];
+  async function makeCard() {
+    try { await document.fonts.ready; } catch (e) {}
+    const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const g = cv.getContext("2d");
+    const bg = g.createRadialGradient(W/2, 520, 60, W/2, 600, 1000); bg.addColorStop(0, "#1b2d3d"); bg.addColorStop(1, "#0b141c");
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.textAlign = "center"; g.fillStyle = "#d9a877"; g.font = '800 84px "Nanum Myeongjo", AppleMyungjo, serif';
+    g.shadowColor = "rgba(217,168,119,.45)"; g.shadowBlur = 24; g.fillText("온라인 108 염주", W/2, 140); g.shadowBlur = 0;
+    const cx = W/2, cy = 520, R = 290;
+    for (let i = 0; i < TOTAL; i++) {
+      const a = -Math.PI/2 + (i + .5) * 2 * Math.PI / TOTAL, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+      const gr = g.createRadialGradient(x - 3, y - 4, 1, x, y, 10); gr.addColorStop(0, "#f0c595"); gr.addColorStop(.55, "#b9804f"); gr.addColorStop(1, "#6f4526");
+      g.beginPath(); g.arc(x, y, 9.5, 0, 7); g.fillStyle = gr; g.fill();
+    }
+    g.beginPath(); g.arc(cx, cy - R, 18, 0, 7); g.fillStyle = "#b8423a"; g.fill();
+    g.fillStyle = "#b8423a"; g.fillRect(cx - 4, cy - R - 60, 8, 42);
+    g.fillStyle = "#e9e2d4"; g.font = '800 150px "Nanum Myeongjo", AppleMyungjo, serif'; g.fillText("108", cx, cy + 30);
+    g.font = '700 46px "Nanum Myeongjo", AppleMyungjo, serif'; g.fillStyle = "#d9a877"; g.fillText("한 바퀴", cx, cy + 100);
+    g.fillStyle = "#e9e2d4"; g.font = '800 56px "Nanum Myeongjo", AppleMyungjo, serif';
+    g.fillText(`오늘 ${Math.max(st.rounds, 1)}바퀴를 돌렸습니다`, W/2, 940);
+    const v = lastVerse();
+    g.fillStyle = "#f3d9b5"; g.font = '700 46px "Nanum Myeongjo", AppleMyungjo, serif';
+    wrap(g, v[0], W - 180).slice(0, 2).forEach((ln, i) => g.fillText(ln, W/2, 1040 + i * 62));
+    g.fillStyle = "#a8b0b4"; g.font = '400 30px "Noto Sans KR", "Apple SD Gothic Neo", sans-serif';
+    wrap(g, v[1], W - 160).slice(0, 2).forEach((ln, i) => g.fillText(ln, W/2, 1175 + i * 42));
+    g.fillText(`${new Date().toLocaleDateString("ko-KR")} · 마음바다 염주`, W/2, 1300);
+    return await new Promise(r => cv.toBlob(r, "image/png"));
+  }
+  function wrap(g, text, max) {
+    const out = []; let cur = "";
+    for (const word of text.split(" ")) {
+      const next = cur ? cur + " " + word : word;
+      if (g.measureText(next).width <= max) { cur = next; continue; }
+      if (cur) out.push(cur); cur = "";
+      for (const ch of word) { if (g.measureText(cur + ch).width > max && cur) { out.push(cur); cur = ch; } else cur += ch; }
+    }
+    if (cur) out.push(cur); return out;
+  }
+  function flash(btn, msg, html) { btn.textContent = msg; setTimeout(() => { btn.innerHTML = html; btn.disabled = false; }, 2500); }
+  $("pshare").addEventListener("click", async () => {
+    const btn = $("pshare"), html = btn.innerHTML; btn.disabled = true; btn.textContent = "그림을 만드는 중…";
+    try {
+      const blob = await makeCard(), file = new File([blob], "108염주.png", {type:"image/png"});
+      if (navigator.canShare && navigator.canShare({files:[file]})) {
+        try { await navigator.share({files:[file], title:"온라인 108 염주", text:`온라인 108 염주 — 함께 돌려요: ${APP_URL}`}); } catch (e) {}
+        btn.innerHTML = html; btn.disabled = false;
+      } else {
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "108염주.png";
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        flash(btn, "그림을 저장했습니다", html);
+      }
+    } catch (e) { flash(btn, "이 기기에서는 보내기가 어렵습니다", html); }
+  });
+  let kakaoReady = null;
+  function loadKakao() {
+    if (kakaoReady) return kakaoReady;
+    kakaoReady = new Promise((res, rej) => {
+      if (window.Kakao) return res(window.Kakao);
+      const sc = document.createElement("script");
+      sc.src = "https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js"; sc.crossOrigin = "anonymous";
+      sc.onload = () => res(window.Kakao); sc.onerror = () => { kakaoReady = null; rej(new Error("sdk")); };
+      document.head.appendChild(sc);
+    }).then(K => { if (!K.isInitialized()) K.init(KAKAO_KEY); return K; });
+    return kakaoReady;
+  }
+  if ($("kshare")) $("kshare").addEventListener("click", async () => {
+    const btn = $("kshare"), html = btn.innerHTML; btn.disabled = true; btn.textContent = "카카오톡을 여는 중…";
+    try {
+      const [K, blob] = await Promise.all([loadKakao(), makeCard()]);
+      let imageUrl = APP_URL + "og.png", w = 1200, h = 630;
+      try { const up = await K.Share.uploadImage({file:[new File([blob], "yeomju.png", {type:"image/png"})]}); imageUrl = up.infos.original.url; w = 1080; h = 1350; } catch (e) {}
+      const link = {mobileWebUrl:APP_URL, webUrl:APP_URL}, v = lastVerse();
+      K.Share.sendDefault({
+        objectType:"feed",
+        content:{title:`오늘 108 염주 ${Math.max(st.rounds, 1)}바퀴를 돌렸습니다`, description:`${v[0]}\n온라인 108 염주 · 무료, 가입 없음`, imageUrl, imageWidth:w, imageHeight:h, link},
+        buttons:[{title:"나도 염주 돌리기", link}]
+      });
+      btn.innerHTML = html; btn.disabled = false;
+    } catch (e) { flash(btn, "카카오톡 연결이 어렵습니다. 아래 사진 보내기를 써 주세요", html); }
+  });
+
+  offset = target = st.bead;
+  render(); bgRender(); draw();
+  document.fonts && document.fonts.ready.then(draw);
+})();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) { addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {})); }
+</script>
+</body>
+</html>
